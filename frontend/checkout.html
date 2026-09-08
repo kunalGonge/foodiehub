@@ -15,9 +15,12 @@
     .page-title p { color: var(--gray-500); margin-top: var(--space-1); }
 
     .checkout-card {
-      background: var(--white);
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--shadow-md);
       padding: var(--space-8);
     }
     .checkout-card h3 {

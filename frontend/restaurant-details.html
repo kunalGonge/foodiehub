@@ -121,13 +121,20 @@
       display: flex;
       gap: 1rem;
       padding: 1rem;
-      background: var(--white);
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-sm);
-      transition: box-shadow var(--transition);
+      transition: all var(--transition);
       margin-bottom: .75rem;
     }
-    .food-item-card:hover { box-shadow: var(--shadow-md); }
+    .food-item-card:hover {
+      box-shadow: var(--shadow-glow), var(--shadow-md);
+      border-color: var(--border-glow);
+      transform: translateY(-2px);
+    }
     .food-item-img {
       width: 100px;
       height: 90px;
@@ -193,7 +200,10 @@
     /* ── Reviews ─────────────────────────────── */
     .reviews-section { margin-top: 2.5rem; }
     .review-card {
-      background: var(--white);
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
       padding: 1.25rem;
       margin-bottom: .75rem;
@@ -217,13 +227,16 @@
       font-size: 1.1rem;
       flex-shrink: 0;
     }
-    .review-author { font-weight: 600; font-size: .9rem; }
+    .review-author { font-weight: 600; font-size: .9rem; color: var(--white); }
     .review-date   { font-size: .78rem; color: var(--gray-400); }
     .review-text   { font-size: .875rem; color: var(--gray-700); line-height: 1.6; }
 
     /* ── Review form ─────────────────────────── */
     .review-form-card {
-      background: var(--white);
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
       padding: 1.5rem;
       box-shadow: var(--shadow-sm);
@@ -286,7 +299,7 @@
   </nav>
 
   <!-- ═══ BREADCRUMB ═══ -->
-  <div style="background:var(--white);border-bottom:1px solid var(--gray-200);padding:.6rem 0">
+  <div style="background:rgba(255,255,255,0.02);border-bottom:1px solid var(--border-subtle);padding:.6rem 0">
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/frontend/index.html">Home</a>

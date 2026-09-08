@@ -5,11 +5,13 @@
 import { cartAPI, isLoggedIn } from './api.js';
 import { updateNavAuth, requireAuth } from './auth.js';
 import { showToast, formatPrice, updateCartBadge, showSpinner, showEmpty, showError, initHamburger, initScrollTop } from './utils.js';
+import { initAIConcierge } from './ai-concierge.js';
 
 // ── Init ───────────────────────────────────────────────────
 updateNavAuth();
 initHamburger();
 initScrollTop();
+initAIConcierge();
 
 if (!requireAuth()) {
   // requireAuth already redirects; stop execution

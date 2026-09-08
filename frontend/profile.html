@@ -12,9 +12,12 @@
     .profile-section { padding: var(--space-10) 0 var(--space-16); min-height: 75vh; }
     .profile-grid { display: grid; grid-template-columns: 280px 1fr; gap: var(--space-8); align-items: start; }
     .profile-sidebar-card {
-      background: var(--white);
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--shadow-md);
       padding: var(--space-6);
       text-align: center;
     }
@@ -29,7 +32,7 @@
       font-size: 2.5rem;
       font-weight: 700;
       margin: 0 auto var(--space-4);
-      box-shadow: var(--shadow-md);
+      box-shadow: 0 0 25px rgba(255, 107, 53, 0.35);
       overflow: hidden;
     }
     .profile-avatar-img { width: 100%; height: 100%; object-fit: cover; }
@@ -43,12 +46,13 @@
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      background: rgba(255,107,53,0.1);
-      color: var(--primary);
+      background: rgba(255,107,53,0.15);
+      color: var(--primary-light);
+      border: 1px solid rgba(255, 107, 53, 0.3);
     }
     .profile-menu {
       margin-top: var(--space-6);
-      border-top: 1px solid var(--gray-100);
+      border-top: 1px solid var(--border-subtle);
       padding-top: var(--space-4);
       display: flex;
       flex-direction: column;
@@ -67,14 +71,17 @@
       transition: all var(--transition);
     }
     .profile-menu-link:hover, .profile-menu-link.active {
-      background: var(--gray-100);
-      color: var(--primary);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--primary-light);
     }
 
     .profile-card {
-      background: var(--white);
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--shadow-md);
       padding: var(--space-8);
     }
     .profile-card h2 { font-size: 1.4rem; margin-bottom: var(--space-6); }

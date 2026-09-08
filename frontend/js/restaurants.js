@@ -10,6 +10,7 @@ import {
   renderStars, formatPrice, updateCartBadge,
   initScrollTop, initHamburger, debounce, buildPagination
 } from './utils.js';
+import { initAIConcierge } from './ai-concierge.js';
 
 // ── State ──────────────────────────────────────────────
 const state = {
@@ -30,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initHamburger();
   initScrollTop();
   updateCartBadge();
+  initAIConcierge();
 
   // Read URL params on load
   const params = new URLSearchParams(window.location.search);

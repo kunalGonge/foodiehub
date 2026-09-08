@@ -44,7 +44,8 @@
       width: 36px; height: 36px;
       border-radius: 50%;
       border: 2px solid var(--gray-300);
-      background: var(--white);
+      background: var(--bg-card);
+      color: var(--white);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -53,21 +54,24 @@
       z-index: 1;
       transition: all var(--transition);
     }
-    .timeline-step.done .timeline-dot { border-color: var(--primary); background: var(--primary); color: white; }
-    .timeline-step.active .timeline-dot { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(255,107,53,.2); }
+    .timeline-step.done .timeline-dot { border-color: var(--primary); background: var(--primary); color: white; box-shadow: 0 0 15px var(--primary); }
+    .timeline-step.active .timeline-dot { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(255,107,53,.25), 0 0 20px var(--primary); }
     .timeline-label { font-size: 0.72rem; font-weight: 600; color: var(--gray-500); margin-top: var(--space-2); text-align: center; }
-    .timeline-step.done .timeline-label { color: var(--primary); }
-    .timeline-step.active .timeline-label { color: var(--gray-900); }
+    .timeline-step.done .timeline-label { color: var(--primary-light); }
+    .timeline-step.active .timeline-label { color: var(--white); font-weight: 700; }
 
     /* Detail cards */
     .detail-card {
-      background: var(--white);
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--shadow-md);
       padding: var(--space-6);
       margin-bottom: var(--space-5);
     }
-    .detail-card h3 { font-size: 1rem; margin-bottom: var(--space-5); padding-bottom: var(--space-3); border-bottom: 1px solid var(--gray-100); }
+    .detail-card h3 { font-size: 1rem; margin-bottom: var(--space-5); padding-bottom: var(--space-3); border-bottom: 1px solid var(--border-subtle); color: var(--white); }
 
     /* Items table */
     .items-table { width: 100%; border-collapse: collapse; }

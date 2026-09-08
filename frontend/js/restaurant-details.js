@@ -11,6 +11,7 @@ import {
   updateCartBadge, initScrollTop, initHamburger,
   debounce, buildPagination
 } from './utils.js';
+import { initAIConcierge } from './ai-concierge.js';
 
 // ── Constants ──────────────────────────────────────────
 const PLACEHOLDER_R = 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=400&fit=crop';
@@ -37,6 +38,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initHamburger();
   initScrollTop();
   updateCartBadge();
+  initAIConcierge();
 
   const params = new URLSearchParams(window.location.search);
   restaurantId = params.get('id');

@@ -10,11 +10,22 @@ const Restaurant = require('../models/Restaurant');
 // ─────────────────────────────────────────────────────────
 const createOrder = async (req, res, next) => {
   try {
-    const { deliveryInfo, paymentMethod = 'CASH_ON_DELIVERY', notes } = req.body;
+    const rawDelivery = req.body.deliveryInfo || req.body.deliveryAddress;
+    const { paymentMethod = 'CASH_ON_DELIVERY', notes } = req.body;
 
-    if (!deliveryInfo || !deliveryInfo.name || !deliveryInfo.phone || !deliveryInfo.street || !deliveryInfo.city || !deliveryInfo.pincode) {
+    const name = rawDelivery?.name || rawDelivery?.fullName;
+    if (!rawDelivery || !name || !rawDelivery.phone || !rawDelivery.street || !rawDelivery.city || !rawDelivery.pincode) {
       return res.status(400).json({ success: false, message: 'Delivery information is incomplete' });
     }
+
+    const deliveryInfo = {
+      name,
+      phone: rawDelivery.phone,
+      street: rawDelivery.street,
+      city: rawDelivery.city,
+      state: rawDelivery.state || '',
+      pincode: rawDelivery.pincode,
+    };
 
     // Load the user's cart
     const cart = await Cart.findOne({ user: req.user._id }).populate('items.foodItem');

@@ -9,6 +9,7 @@ import {
   showToast, skeletonCards, showError, showEmpty,
   renderStars, formatPrice, updateCartBadge, initScrollTop, initHamburger
 } from './utils.js';
+import { initAIConcierge } from './ai-concierge.js';
 
 // ── Placeholder image fallback ─────────────────────────
 const PLACEHOLDER_RESTAURANT = 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&h=250&fit=crop';
@@ -21,6 +22,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initScrollTop();
   updateCartBadge();
   initSearchForm();
+  initAIConcierge();
 
   // Kick off all loads in parallel
   await Promise.allSettled([

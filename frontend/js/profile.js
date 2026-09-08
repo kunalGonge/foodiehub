@@ -4,6 +4,7 @@
 import { authAPI, getUser, setUser } from './api.js';
 import { requireAuth, updateNavAuth, logout } from './auth.js';
 import { showToast, initHamburger, updateCartBadge } from './utils.js';
+import { initAIConcierge } from './ai-concierge.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   if (!requireAuth()) return;
@@ -11,6 +12,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   updateNavAuth();
   initHamburger();
   updateCartBadge();
+  initAIConcierge();
 
   // Attach logout buttons
   document.getElementById('logout-btn')?.addEventListener('click', logout);

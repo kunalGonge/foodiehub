@@ -63,7 +63,7 @@ function renderOrder(order) {
   const canCancel   = status === 'PLACED';
   const restaurant  = order.restaurant?.name || order.restaurantName || '—';
   const items       = order.items || [];
-  const addr        = order.deliveryAddress || {};
+  const addr        = order.deliveryInfo || order.deliveryAddress || {};
   const payment     = order.paymentMethod || 'COD';
   const payStatus   = order.paymentStatus || 'PENDING';
   const date        = order.createdAt ? formatDate(order.createdAt) : '—';

@@ -5,12 +5,14 @@
 import { orderAPI } from './api.js';
 import { updateNavAuth, requireAuth } from './auth.js';
 import { showToast, formatPrice, formatDate, updateCartBadge, showSpinner, showEmpty, showError, buildPagination, initHamburger, initScrollTop } from './utils.js';
+import { initAIConcierge } from './ai-concierge.js';
 
 // ── Init ───────────────────────────────────────────────────
 updateNavAuth();
 initHamburger();
 initScrollTop();
 updateCartBadge();
+initAIConcierge();
 
 if (!requireAuth()) throw new Error('Not authenticated');
 
