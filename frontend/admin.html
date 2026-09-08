@@ -17,53 +17,81 @@
 
   <!-- ── Sidebar ──────────────────────────────────────── -->
   <aside class="admin-sidebar" id="adminSidebar">
+    <!-- Brand Header -->
     <div class="sidebar-brand">
-      <div class="brand-logo">🍔</div>
-      <div class="brand-text">Foodie<span>Hub</span></div>
+      <div class="brand-logo-wrap">
+        <span class="brand-logo">🍽️</span>
+        <span class="brand-logo-glow"></span>
+      </div>
+      <div class="brand-info">
+        <div class="brand-text">Foodie<span class="brand-accent">Hub</span></div>
+        <div class="brand-tag">PRO CONTROL</div>
+      </div>
     </div>
 
+    <!-- Live System Health Indicator -->
+    <div class="sidebar-system-status">
+      <span class="status-pulse-dot"></span>
+      <span class="status-text">Backend: Online (Port 5000)</span>
+    </div>
+
+    <!-- Quick Storefront Link -->
+    <a href="/frontend/index.html" target="_blank" class="sidebar-storefront-pill">
+      <span>🌐 Open Storefront</span>
+      <span class="storefront-arrow">↗</span>
+    </a>
+
+    <!-- Navigation Menu -->
     <nav class="sidebar-nav">
-      <div class="sidebar-section-label">Overview</div>
+      <div class="sidebar-section-label">Analytics & Overview</div>
       <button class="sidebar-nav-link active" data-section="dashboard">
         <span class="nav-icon">📊</span>
         <span class="nav-label">Dashboard</span>
       </button>
 
-      <div class="sidebar-section-label">Management</div>
+      <div class="sidebar-section-label">Catalog Management</div>
       <button class="sidebar-nav-link" data-section="restaurants">
         <span class="nav-icon">🏪</span>
         <span class="nav-label">Restaurants</span>
+        <span class="sidebar-badge" id="badge-restaurants">6</span>
       </button>
       <button class="sidebar-nav-link" data-section="menu-items">
         <span class="nav-icon">🍽️</span>
         <span class="nav-label">Menu Items</span>
-      </button>
-      <button class="sidebar-nav-link" data-section="orders">
-        <span class="nav-icon">📦</span>
-        <span class="nav-label">Orders</span>
+        <span class="sidebar-badge" id="badge-foods">21</span>
       </button>
       <button class="sidebar-nav-link" data-section="categories">
         <span class="nav-icon">🏷️</span>
         <span class="nav-label">Categories</span>
+        <span class="sidebar-badge" id="badge-categories">8</span>
       </button>
 
-      <div class="sidebar-section-label">Users</div>
+      <div class="sidebar-section-label">Operations</div>
+      <button class="sidebar-nav-link" data-section="orders">
+        <span class="nav-icon">📦</span>
+        <span class="nav-label">Orders</span>
+        <span class="sidebar-badge live-badge" id="badge-orders">Live</span>
+      </button>
       <button class="sidebar-nav-link" data-section="users">
         <span class="nav-icon">👥</span>
         <span class="nav-label">Users</span>
       </button>
     </nav>
 
+    <!-- Sidebar Footer with User Profile -->
     <div class="sidebar-footer">
       <div class="sidebar-user">
-        <div class="user-avatar" id="sidebarAvatar">A</div>
+        <div class="user-avatar-wrap">
+          <div class="user-avatar" id="sidebarAvatar">A</div>
+          <span class="user-status-dot"></span>
+        </div>
         <div class="user-info">
-          <div class="user-name" id="sidebarUserName">Admin</div>
-          <div class="user-role">Administrator</div>
+          <div class="user-name" id="sidebarUserName">Administrator</div>
+          <div class="user-role-badge">Super Admin</div>
         </div>
       </div>
-      <button class="sidebar-logout-btn" id="sidebarLogout">
-        🚪 Sign Out
+      <button class="sidebar-logout-btn" id="sidebarLogout" title="Sign out of Admin Mission Control">
+        <span>🚪 Sign Out</span>
       </button>
     </div>
   </aside>

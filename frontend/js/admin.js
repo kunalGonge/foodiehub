@@ -287,15 +287,32 @@ async function loadDashboard() {
 
     // Restaurants count
     if (restRes.status === 'fulfilled') {
-      document.getElementById('statRestaurants').textContent =
-        restRes.value?.pagination?.total ?? restRes.value?.data?.length ?? '—';
+      const count = restRes.value?.pagination?.total ?? restRes.value?.data?.length ?? '—';
+      document.getElementById('statRestaurants').textContent = count;
+      const bRest = document.getElementById('badge-restaurants');
+      if (bRest && count !== '—') bRest.textContent = count;
     }
 
     // Orders count
     if (orderRes.status === 'fulfilled') {
-      document.getElementById('statOrders').textContent =
-        orderRes.value?.pagination?.total ?? orderRes.value?.data?.length ?? '—';
+      const count = orderRes.value?.pagination?.total ?? orderRes.value?.data?.length ?? '—';
+      document.getElementById('statOrders').textContent = count;
+      const bOrd = document.getElementById('badge-orders');
+      if (bOrd && count !== '—') bOrd.textContent = count;
     }
+
+    // Foods & Categories badges
+    foodAPI.getAll({ limit: 1 }).then(r => {
+      const count = r?.pagination?.total ?? r?.data?.length;
+      const b = document.getElementById('badge-foods');
+      if (b && count !== undefined) b.textContent = count;
+    }).catch(() => {});
+
+    categoryAPI.getAll().then(r => {
+      const count = r?.data?.length;
+      const b = document.getElementById('badge-categories');
+      if (b && count !== undefined) b.textContent = count;
+    }).catch(() => {});
 
     // Revenue
     if (deliveredRes.status === 'fulfilled') {
