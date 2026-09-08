@@ -31,7 +31,15 @@ app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (e.g. mobile apps, Postman, curl)
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin) return callback(null, true);
+
+      // In development or if localhost/127.0.0.1 on any port, allow
+      if (
+        process.env.NODE_ENV !== 'production' ||
+        allowedOrigins.includes('*') ||
+        allowedOrigins.includes(origin) ||
+        /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+      ) {
         return callback(null, true);
       }
       callback(new Error(`CORS: origin ${origin} not allowed`));
