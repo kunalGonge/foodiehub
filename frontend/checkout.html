@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — FoodieHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .checkout-section { padding: var(--space-10) 0 var(--space-16); }
+    .page-title { margin-bottom: var(--space-8); }
+    .page-title h1 { font-size: 2rem; }
+    .page-title p { color: var(--gray-500); margin-top: var(--space-1); }
+
+    .checkout-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-8);
+    }
+    .checkout-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: var(--space-6);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+    .payment-options { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-2); }
+    .payment-option {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .payment-option:has(input:checked) { border-color: var(--primary); background: rgba(255,107,53,.04); }
+    .payment-option input[type="radio"] { accent-color: var(--primary); width: 18px; height: 18px; flex-shrink: 0; }
+    .payment-option-label { font-weight: 600; font-size: 0.95rem; }
+    .payment-option-desc { font-size: 0.8rem; color: var(--gray-500); }
+
+    .section-spacer { height: var(--space-6); }
+
+    /* Order items in sidebar */
+    .summary-items { margin-bottom: var(--space-4); max-height: 240px; overflow-y: auto; padding-right: 4px; }
+    .summary-item { display: flex; justify-content: space-between; padding: var(--space-2) 0; font-size: 0.875rem; border-bottom: 1px solid var(--gray-100); }
+    .summary-item:last-child { border-bottom: none; }
+    .summary-item-name { flex: 1; margin-right: var(--space-3); color: var(--gray-700); }
+    .summary-item-price { font-weight: 600; }
+
+    .btn-spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.4); border-top-color: white;
+      border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="/frontend/index.html" class="navbar-brand">Foodie<span>Hub</span></a>
+      <ul class="navbar-nav">
+        <li><a href="/frontend/index.html" class="nav-link">Home</a></li>
+        <li><a href="/frontend/restaurants.html" class="nav-link">Restaurants</a></li>
+        <li data-auth="user"><a href="/frontend/orders.html" class="nav-link">Orders</a></li>
+        <li data-auth="admin"><a href="/frontend/admin.html" class="nav-link">Admin</a></li>
+      </ul>
+      <div class="navbar-actions">
+        <a href="/frontend/cart.html" class="cart-icon-btn">🛒 <span class="cart-badge" id="cart-badge" style="display:none">0</span></a>
+        <div data-auth="guest" style="display:flex;gap:8px">
+          <a href="/frontend/login.html" class="btn btn-ghost btn-sm">Login</a>
+          <a href="/frontend/register.html" class="btn btn-primary btn-sm">Sign Up</a>
+        </div>
+        <div data-auth="user" style="display:none;gap:8px;align-items:center">
+          <a href="/frontend/profile.html" class="nav-link" data-user="name">Account</a>
+          <button onclick="import('./js/auth.js').then(m=>m.logout())" class="btn btn-ghost btn-sm">Logout</button>
+        </div>
+      </div>
+      <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <!-- Main content -->
+  <main class="checkout-section">
+    <div class="container">
+      <div class="page-title">
+        <h1>Checkout</h1>
+        <p>Complete your order details</p>
+      </div>
+
+      <div id="checkout-content">
+        <div class="loading-spinner"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </main>
+
+  <button class="scroll-top" aria-label="Scroll to top">↑</button>
+
+  <script type="module" src="js/checkout.js"></script>
+</body>
+</html>

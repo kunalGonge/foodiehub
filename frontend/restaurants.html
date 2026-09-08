@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Restaurants — FoodieHub</title>
+  <meta name="description" content="Browse all restaurants on FoodieHub. Filter by cuisine, rating, delivery time and more." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .page-header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: white;
+      padding: 3rem 0 2rem;
+    }
+    .page-header h1 { margin-bottom: .5rem; }
+    .page-header p  { opacity: .75; }
+
+    .filter-section {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 1rem 0;
+      position: sticky;
+      top: var(--navbar-height);
+      z-index: 80;
+    }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+    .filter-search-wrap {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      background: var(--gray-100);
+      border-radius: var(--radius-md);
+      padding: .45rem 1rem;
+      flex: 1;
+      min-width: 200px;
+      max-width: 340px;
+    }
+    .filter-search-wrap input {
+      border: none;
+      background: transparent;
+      flex: 1;
+      font-size: .9rem;
+      color: var(--gray-900);
+    }
+    .filter-search-wrap input:focus { outline: none; }
+
+    .sort-select {
+      padding: .45rem .9rem;
+      border: 1px solid var(--gray-300);
+      border-radius: var(--radius-md);
+      background: var(--white);
+      font-size: .875rem;
+      color: var(--gray-700);
+      cursor: pointer;
+    }
+    .sort-select:focus { outline: none; border-color: var(--primary); }
+
+    .open-toggle {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .875rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      color: var(--gray-700);
+    }
+    .open-toggle input[type="checkbox"] { accent-color: var(--primary); width:16px;height:16px; cursor:pointer; }
+
+    .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+    .results-count { color: var(--gray-500); font-size: .9rem; }
+
+    .category-chips-row {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+      padding: .5rem 0 .25rem;
+    }
+
+    .restaurants-grid {
+      min-height: 400px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="/frontend/index.html" class="navbar-brand">Foodie<span>Hub</span></a>
+      <ul class="navbar-nav">
+        <li><a href="/frontend/index.html" class="nav-link">Home</a></li>
+        <li><a href="/frontend/restaurants.html" class="nav-link active">Restaurants</a></li>
+        <li data-auth="user"><a href="/frontend/orders.html" class="nav-link">Orders</a></li>
+        <li data-auth="admin"><a href="/frontend/admin.html" class="nav-link">Admin</a></li>
+      </ul>
+      <div class="navbar-actions">
+        <a href="/frontend/cart.html" class="cart-icon-btn">
+          🛒 <span class="cart-badge" id="cart-badge" style="display:none">0</span>
+        </a>
+        <div data-auth="guest" style="display:flex;gap:8px">
+          <a href="/frontend/login.html" class="btn btn-ghost btn-sm">Login</a>
+          <a href="/frontend/register.html" class="btn btn-primary btn-sm">Sign Up</a>
+        </div>
+        <div data-auth="user" style="display:none;gap:8px;align-items:center">
+          <a href="/frontend/profile.html" class="nav-link" data-user="name">Account</a>
+          <button onclick="import('./js/auth.js').then(m=>m.logout())" class="btn btn-ghost btn-sm">Logout</button>
+        </div>
+      </div>
+      <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <!-- ═══ PAGE HEADER ═══ -->
+  <div class="page-header">
+    <div class="container">
+      <h1>All Restaurants</h1>
+      <p>Explore the best restaurants, cuisines and deals around you</p>
+    </div>
+  </div>
+
+  <!-- ═══ FILTER BAR ═══ -->
+  <div class="filter-section">
+    <div class="container">
+      <div class="filter-row">
+        <!-- Search -->
+        <div class="filter-search-wrap">
+          <span>🔍</span>
+          <input type="search" id="search-input" placeholder="Search restaurants…" autocomplete="off" aria-label="Search" />
+        </div>
+
+        <!-- Sort -->
+        <select id="sort-select" class="sort-select" aria-label="Sort by">
+          <option value="">Sort: Default</option>
+          <option value="-averageRating">⭐ Highest Rated</option>
+          <option value="deliveryTime">⏱ Fastest Delivery</option>
+          <option value="deliveryFee">💰 Lowest Fee</option>
+          <option value="-createdAt">🆕 Newest</option>
+        </select>
+
+        <!-- Open Now -->
+        <label class="open-toggle">
+          <input type="checkbox" id="open-now-toggle" />
+          Open Now
+        </label>
+      </div>
+
+      <!-- Category chips -->
+      <div class="category-chips-row" id="category-chips" role="group" aria-label="Filter by category">
+        <div class="filter-chip skeleton" style="width:70px;height:32px"></div>
+        <div class="filter-chip skeleton" style="width:80px;height:32px"></div>
+        <div class="filter-chip skeleton" style="width:65px;height:32px"></div>
+        <div class="filter-chip skeleton" style="width:75px;height:32px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <div class="section-sm">
+    <div class="container">
+      <div class="results-meta">
+        <p class="results-count" id="results-count">Loading restaurants…</p>
+        <div id="active-filters" style="display:flex;gap:.5rem;flex-wrap:wrap"></div>
+      </div>
+
+      <div class="grid grid-4 restaurants-grid" id="restaurants-grid"></div>
+
+      <div id="pagination-container"></div>
+    </div>
+  </div>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">FoodieHub</div>
+          <p class="footer-desc">Discover the best food from restaurants near you.</p>
+        </div>
+        <div>
+          <div class="footer-heading">Quick Links</div>
+          <ul class="footer-links">
+            <li><a href="/frontend/index.html">Home</a></li>
+            <li><a href="/frontend/restaurants.html">Restaurants</a></li>
+            <li><a href="/frontend/cart.html">Cart</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Account</div>
+          <ul class="footer-links">
+            <li><a href="/frontend/login.html">Login</a></li>
+            <li><a href="/frontend/register.html">Register</a></li>
+            <li><a href="/frontend/orders.html">My Orders</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Contact</div>
+          <ul class="footer-links">
+            <li>support@foodiehub.com</li>
+            <li>+91 98765 43210</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom"><p>© 2024 FoodieHub. Built by Kunal Gonge.</p></div>
+    </div>
+  </footer>
+
+  <button class="scroll-top" aria-label="Scroll to top">↑</button>
+
+  <script type="module" src="js/restaurants.js"></script>
+</body>
+</html>

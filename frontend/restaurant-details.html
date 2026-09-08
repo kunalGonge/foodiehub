@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurant Details — FoodieHub</title>
+  <meta name="description" content="View menu, reviews, and order from this restaurant on FoodieHub." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    /* ── Restaurant Hero ─────────────────────── */
+    .restaurant-hero {
+      position: relative;
+      height: clamp(220px, 35vw, 360px);
+      overflow: hidden;
+      background: var(--gray-200);
+    }
+    .restaurant-hero img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .restaurant-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.75) 0%, rgba(0,0,0,.2) 60%, transparent 100%);
+    }
+    .restaurant-hero-info {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 1.5rem;
+      color: white;
+    }
+    .restaurant-hero-info h1 {
+      font-size: clamp(1.5rem, 4vw, 2.25rem);
+      margin-bottom: .25rem;
+    }
+    .restaurant-hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: .9rem;
+      opacity: .92;
+      margin-top: .5rem;
+    }
+    .hero-badge {
+      padding: 3px 12px;
+      border-radius: 99px;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+    .hero-badge-open   { background: var(--success); color: white; }
+    .hero-badge-closed { background: var(--danger);  color: white; }
+
+    /* ── Two-col layout ──────────────────────── */
+    .details-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 2rem;
+      align-items: start;
+      padding: 2rem 0;
+    }
+    @media (max-width: 960px) {
+      .details-layout { grid-template-columns: 1fr; }
+      .sidebar-sticky { position: static !important; }
+    }
+    .sidebar-sticky {
+      position: sticky;
+      top: calc(var(--navbar-height) + 1rem);
+    }
+
+    /* ── Category Tabs ───────────────────────── */
+    .menu-tabs {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+      border-bottom: 2px solid var(--gray-200);
+      padding-bottom: .5rem;
+    }
+    .menu-tab {
+      padding: .4rem 1rem;
+      border-radius: var(--radius-full);
+      border: none;
+      background: var(--gray-100);
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--gray-700);
+      transition: all var(--transition);
+    }
+    .menu-tab:hover { background: var(--gray-200); }
+    .menu-tab.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* ── Food Search ─────────────────────────── */
+    .menu-search-wrap {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      background: var(--gray-100);
+      border-radius: var(--radius-md);
+      padding: .5rem 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .menu-search-wrap input {
+      border: none;
+      background: transparent;
+      flex: 1;
+      font-size: .9rem;
+    }
+    .menu-search-wrap input:focus { outline: none; }
+
+    /* ── Food Item Card ──────────────────────── */
+    .food-item-card {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow var(--transition);
+      margin-bottom: .75rem;
+    }
+    .food-item-card:hover { box-shadow: var(--shadow-md); }
+    .food-item-img {
+      width: 100px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      flex-shrink: 0;
+    }
+    .food-item-body { flex: 1; min-width: 0; }
+    .food-item-name {
+      font-weight: 700;
+      margin-bottom: .2rem;
+      font-size: 1rem;
+    }
+    .food-item-desc {
+      font-size: .82rem;
+      color: var(--gray-500);
+      margin-bottom: .5rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .food-item-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      flex-wrap: wrap;
+    }
+
+    /* ── Qty control inline ──────────────────── */
+    .qty-inline {
+      display: flex;
+      align-items: center;
+      gap: .25rem;
+    }
+    .qty-inline .qty-btn {
+      width: 26px; height: 26px;
+      font-size: 1rem;
+    }
+    .qty-inline .qty-value { font-size: .9rem; }
+
+    /* ── Order Sidebar ───────────────────────── */
+    .sidebar-empty {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--gray-400);
+    }
+    .sidebar-empty .icon { font-size: 2.5rem; margin-bottom: .5rem; }
+    .cart-line-item {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .5rem 0;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: .875rem;
+    }
+    .cart-line-item:last-of-type { border-bottom: none; }
+    .cart-line-name { flex: 1; font-weight: 500; }
+    .cart-line-qty  { color: var(--gray-500); }
+    .cart-line-price { font-weight: 700; color: var(--primary); }
+
+    /* ── Reviews ─────────────────────────────── */
+    .reviews-section { margin-top: 2.5rem; }
+    .review-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: .75rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .review-header {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: .5rem;
+    }
+    .review-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .review-author { font-weight: 600; font-size: .9rem; }
+    .review-date   { font-size: .78rem; color: var(--gray-400); }
+    .review-text   { font-size: .875rem; color: var(--gray-700); line-height: 1.6; }
+
+    /* ── Review form ─────────────────────────── */
+    .review-form-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+    }
+    .star-picker {
+      display: flex;
+      gap: .3rem;
+      margin-bottom: .75rem;
+    }
+    .star-picker span {
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: var(--gray-300);
+      transition: color var(--transition);
+      line-height: 1;
+    }
+    .star-picker span.filled { color: var(--accent); }
+
+    /* ── Loading hero ────────────────────────── */
+    .hero-skeleton {
+      height: clamp(220px, 35vw, 360px);
+      background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 50%, var(--gray-100) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% 0; }
+      100% { background-position:  200% 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="/frontend/index.html" class="navbar-brand">Foodie<span>Hub</span></a>
+      <ul class="navbar-nav">
+        <li><a href="/frontend/index.html" class="nav-link">Home</a></li>
+        <li><a href="/frontend/restaurants.html" class="nav-link">Restaurants</a></li>
+        <li data-auth="user"><a href="/frontend/orders.html" class="nav-link">Orders</a></li>
+        <li data-auth="admin"><a href="/frontend/admin.html" class="nav-link">Admin</a></li>
+      </ul>
+      <div class="navbar-actions">
+        <a href="/frontend/cart.html" class="cart-icon-btn">
+          🛒 <span class="cart-badge" id="cart-badge" style="display:none">0</span>
+        </a>
+        <div data-auth="guest" style="display:flex;gap:8px">
+          <a href="/frontend/login.html" class="btn btn-ghost btn-sm">Login</a>
+          <a href="/frontend/register.html" class="btn btn-primary btn-sm">Sign Up</a>
+        </div>
+        <div data-auth="user" style="display:none;gap:8px;align-items:center">
+          <a href="/frontend/profile.html" class="nav-link" data-user="name">Account</a>
+          <button onclick="import('./js/auth.js').then(m=>m.logout())" class="btn btn-ghost btn-sm">Logout</button>
+        </div>
+      </div>
+      <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <!-- ═══ BREADCRUMB ═══ -->
+  <div style="background:var(--white);border-bottom:1px solid var(--gray-200);padding:.6rem 0">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/frontend/index.html">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <a href="/frontend/restaurants.html">Restaurants</a>
+        <span class="breadcrumb-sep">›</span>
+        <span id="breadcrumb-name" style="color:var(--gray-700)">Loading…</span>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ═══ RESTAURANT HERO ═══ -->
+  <div id="restaurant-hero">
+    <div class="hero-skeleton"></div>
+  </div>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <div class="container">
+    <div class="details-layout">
+
+      <!-- ── Left: Menu ─── -->
+      <main id="menu-main">
+        <!-- Menu search -->
+        <div class="menu-search-wrap">
+          <span>🔍</span>
+          <input type="search" id="menu-search" placeholder="Search dishes…" autocomplete="off" aria-label="Search menu" />
+        </div>
+
+        <!-- Category tabs -->
+        <div class="menu-tabs" id="menu-tabs" role="tablist" aria-label="Menu categories">
+          <button class="menu-tab active" data-cat="all" role="tab" aria-selected="true">All</button>
+        </div>
+
+        <!-- Food grid -->
+        <div id="foods-list">
+          <!-- Injected by JS -->
+        </div>
+
+        <!-- ── Reviews Section ── -->
+        <div class="reviews-section">
+          <h2 style="margin-bottom:1.25rem">Customer Reviews</h2>
+
+          <!-- Add review form (shown only when logged in) -->
+          <div id="review-form-wrap" style="display:none">
+            <div class="review-form-card">
+              <h3 style="margin-bottom:1rem;font-size:1.1rem">Write a Review</h3>
+              <div class="star-picker" id="star-picker" role="group" aria-label="Rating">
+                <span data-val="1">★</span>
+                <span data-val="2">★</span>
+                <span data-val="3">★</span>
+                <span data-val="4">★</span>
+                <span data-val="5">★</span>
+              </div>
+              <div class="form-group" style="margin-bottom:.75rem">
+                <textarea id="review-comment" class="form-control" rows="3"
+                          placeholder="Share your experience…" aria-label="Review comment"></textarea>
+              </div>
+              <button id="submit-review-btn" class="btn btn-primary btn-sm">Submit Review</button>
+              <span id="review-msg" style="margin-left:.75rem;font-size:.85rem"></span>
+            </div>
+          </div>
+
+          <div id="reviews-list">
+            <!-- Injected by JS -->
+          </div>
+
+          <div id="reviews-pagination"></div>
+        </div>
+      </main>
+
+      <!-- ── Right: Order Sidebar ─── -->
+      <aside class="sidebar-sticky" aria-label="Order summary">
+        <div class="order-summary-card">
+          <h3 style="margin-bottom:1rem">Your Order</h3>
+          <div id="sidebar-restaurant-name" style="font-size:.85rem;color:var(--gray-500);margin-bottom:.75rem"></div>
+
+          <div id="sidebar-items">
+            <div class="sidebar-empty">
+              <div class="icon">🛒</div>
+              <p style="font-size:.875rem">Add items to start your order</p>
+            </div>
+          </div>
+
+          <div id="sidebar-summary" style="display:none">
+            <hr class="divider" />
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span id="sidebar-subtotal">₹0.00</span>
+            </div>
+            <div class="summary-row">
+              <span>Delivery Fee</span>
+              <span id="sidebar-delivery">₹0.00</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total</span>
+              <span id="sidebar-total">₹0.00</span>
+            </div>
+            <a href="/frontend/cart.html" class="btn btn-primary btn-block mt-4">
+              Proceed to Checkout →
+            </a>
+          </div>
+        </div>
+      </aside>
+
+    </div><!-- /details-layout -->
+  </div><!-- /container -->
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">FoodieHub</div>
+          <p class="footer-desc">Discover the best food from restaurants near you.</p>
+        </div>
+        <div>
+          <div class="footer-heading">Quick Links</div>
+          <ul class="footer-links">
+            <li><a href="/frontend/index.html">Home</a></li>
+            <li><a href="/frontend/restaurants.html">Restaurants</a></li>
+            <li><a href="/frontend/cart.html">Cart</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Account</div>
+          <ul class="footer-links">
+            <li><a href="/frontend/login.html">Login</a></li>
+            <li><a href="/frontend/register.html">Register</a></li>
+            <li><a href="/frontend/orders.html">My Orders</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Contact</div>
+          <ul class="footer-links">
+            <li>support@foodiehub.com</li>
+            <li>+91 98765 43210</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom"><p>© 2024 FoodieHub. Built by Kunal Gonge.</p></div>
+    </div>
+  </footer>
+
+  <button class="scroll-top" aria-label="Scroll to top">↑</button>
+
+  <script type="module" src="js/restaurant-details.js"></script>
+</body>
+</html>

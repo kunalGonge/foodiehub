@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodieHub — Discover Delicious Food Near You</title>
+  <meta name="description" content="Order food from the best restaurants near you. Fast delivery, great prices." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="/frontend/index.html" class="navbar-brand">Foodie<span>Hub</span></a>
+      <ul class="navbar-nav">
+        <li><a href="/frontend/index.html" class="nav-link active">Home</a></li>
+        <li><a href="/frontend/restaurants.html" class="nav-link">Restaurants</a></li>
+        <li data-auth="user"><a href="/frontend/orders.html" class="nav-link">Orders</a></li>
+        <li data-auth="admin"><a href="/frontend/admin.html" class="nav-link">Admin</a></li>
+      </ul>
+      <div class="navbar-actions">
+        <a href="/frontend/cart.html" class="cart-icon-btn">
+          🛒 <span class="cart-badge" id="cart-badge" style="display:none">0</span>
+        </a>
+        <div data-auth="guest" style="display:flex;gap:8px">
+          <a href="/frontend/login.html" class="btn btn-ghost btn-sm">Login</a>
+          <a href="/frontend/register.html" class="btn btn-primary btn-sm">Sign Up</a>
+        </div>
+        <div data-auth="user" style="display:none;gap:8px;align-items:center">
+          <a href="/frontend/profile.html" class="nav-link" data-user="name">Account</a>
+          <button onclick="import('./js/auth.js').then(m=>m.logout())" class="btn btn-ghost btn-sm">Logout</button>
+        </div>
+      </div>
+      <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <!-- ═══ HERO ═══ -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <h1 class="hero-title">Discover <span class="highlight">Delicious</span><br>Food Near You</h1>
+        <p class="hero-subtitle">Order from hundreds of restaurants with fast delivery right to your door.</p>
+        <form class="hero-search" id="hero-search-form" role="search">
+          <span style="display:flex;align-items:center;padding:0 1rem;font-size:1.25rem">🔍</span>
+          <input
+            type="search"
+            id="hero-search-input"
+            placeholder="Search for restaurants or dishes…"
+            aria-label="Search restaurants"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+        <div style="display:flex;gap:2rem;margin-top:2rem;flex-wrap:wrap">
+          <div style="color:rgba(255,255,255,.8);font-size:.9rem"><strong style="color:#fff;font-size:1.4rem;font-family:'Poppins',sans-serif">500+</strong><br>Restaurants</div>
+          <div style="color:rgba(255,255,255,.8);font-size:.9rem"><strong style="color:#fff;font-size:1.4rem;font-family:'Poppins',sans-serif">30 min</strong><br>Avg. Delivery</div>
+          <div style="color:rgba(255,255,255,.8);font-size:.9rem"><strong style="color:#fff;font-size:1.4rem;font-family:'Poppins',sans-serif">50K+</strong><br>Happy Customers</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ POPULAR CATEGORIES ═══ -->
+  <section class="section-sm" id="categories-section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Popular Categories</h2>
+          <p class="section-subtitle">Browse by cuisine type</p>
+        </div>
+      </div>
+      <div class="category-grid" id="categories-grid">
+        <div class="category-pill"><div class="skeleton" style="width:48px;height:48px;border-radius:50%"></div><div class="skeleton" style="width:56px;height:12px;margin-top:6px"></div></div>
+        <div class="category-pill"><div class="skeleton" style="width:48px;height:48px;border-radius:50%"></div><div class="skeleton" style="width:56px;height:12px;margin-top:6px"></div></div>
+        <div class="category-pill"><div class="skeleton" style="width:48px;height:48px;border-radius:50%"></div><div class="skeleton" style="width:56px;height:12px;margin-top:6px"></div></div>
+        <div class="category-pill"><div class="skeleton" style="width:48px;height:48px;border-radius:50%"></div><div class="skeleton" style="width:56px;height:12px;margin-top:6px"></div></div>
+        <div class="category-pill"><div class="skeleton" style="width:48px;height:48px;border-radius:50%"></div><div class="skeleton" style="width:56px;height:12px;margin-top:6px"></div></div>
+        <div class="category-pill"><div class="skeleton" style="width:48px;height:48px;border-radius:50%"></div><div class="skeleton" style="width:56px;height:12px;margin-top:6px"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FEATURED RESTAURANTS ═══ -->
+  <section class="section" style="background:var(--white)">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Featured Restaurants</h2>
+          <p class="section-subtitle">Top-rated restaurants in your area</p>
+        </div>
+        <a href="/frontend/restaurants.html" class="btn btn-outline btn-sm">View All →</a>
+      </div>
+      <div class="grid grid-4" id="featured-restaurants-grid"></div>
+    </div>
+  </section>
+
+  <!-- ═══ POPULAR DISHES ═══ -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Popular Dishes</h2>
+          <p class="section-subtitle">Trending items ordered by thousands daily</p>
+        </div>
+      </div>
+      <div class="grid grid-4" id="popular-foods-grid"></div>
+    </div>
+  </section>
+
+  <!-- ═══ PROMO BANNER ═══ -->
+  <section class="section-sm">
+    <div class="container">
+      <div style="
+        background: linear-gradient(135deg, var(--primary) 0%, #e8521a 50%, #c0392b 100%);
+        border-radius: var(--radius-xl);
+        padding: 3rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+        flex-wrap: wrap;
+        color: white;
+        position: relative;
+        overflow: hidden;
+      ">
+        <div style="position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.08)"></div>
+        <div style="position:absolute;right:60px;bottom:-80px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.06)"></div>
+        <div style="position:relative;z-index:1">
+          <p style="font-size:.85rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:.5rem;opacity:.85">LIMITED TIME OFFER</p>
+          <h2 style="font-family:'Poppins',sans-serif;font-size:clamp(1.6rem,4vw,2.5rem);margin-bottom:.75rem;line-height:1.2">Get 20% off your<br><span style="color:var(--accent)">first order</span></h2>
+          <p style="opacity:.85;max-width:380px;margin-bottom:1.5rem">Use code <strong>FIRST20</strong> at checkout. Valid on orders above ₹299. New users only.</p>
+          <a href="/frontend/restaurants.html" class="btn" style="background:white;color:var(--primary);font-weight:700;border:none">Order Now 🍕</a>
+        </div>
+        <div style="position:relative;z-index:1;font-size:clamp(4rem,10vw,8rem);line-height:1;filter:drop-shadow(0 4px 12px rgba(0,0,0,.2))">🍔</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">FoodieHub</div>
+          <p class="footer-desc">Discover the best food from restaurants near you.</p>
+        </div>
+        <div>
+          <div class="footer-heading">Quick Links</div>
+          <ul class="footer-links">
+            <li><a href="/frontend/index.html">Home</a></li>
+            <li><a href="/frontend/restaurants.html">Restaurants</a></li>
+            <li><a href="/frontend/cart.html">Cart</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Account</div>
+          <ul class="footer-links">
+            <li><a href="/frontend/login.html">Login</a></li>
+            <li><a href="/frontend/register.html">Register</a></li>
+            <li><a href="/frontend/orders.html">My Orders</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Contact</div>
+          <ul class="footer-links">
+            <li>support@foodiehub.com</li>
+            <li>+91 98765 43210</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom"><p>© 2024 FoodieHub. Built by Kunal Gonge.</p></div>
+    </div>
+  </footer>
+
+  <!-- Scroll-to-top -->
+  <button class="scroll-top" aria-label="Scroll to top">↑</button>
+
+  <script type="module" src="js/home.js"></script>
+</body>
+</html>

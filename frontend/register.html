@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — FoodieHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .auth-brand { text-align: center; margin-bottom: var(--space-6); }
+    .auth-brand-logo { font-family: var(--font-display); font-size: 2rem; font-weight: 800; color: var(--primary); }
+    .auth-brand-logo span { color: var(--secondary); }
+    .auth-brand-tagline { font-size: 0.85rem; color: var(--gray-500); margin-top: var(--space-1); }
+    .password-wrapper { position: relative; }
+    .password-wrapper .form-control { padding-right: 3rem; }
+    .toggle-password {
+      position: absolute; right: var(--space-3); top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: var(--gray-400);
+      font-size: 1.1rem; padding: 4px; transition: color var(--transition); line-height: 1;
+    }
+    .toggle-password:hover { color: var(--gray-700); }
+    .auth-form { display: flex; flex-direction: column; gap: var(--space-5); }
+    .auth-footer-link { text-align: center; margin-top: var(--space-6); font-size: 0.9rem; color: var(--gray-500); }
+    .auth-footer-link a { color: var(--primary); font-weight: 600; }
+    .auth-footer-link a:hover { text-decoration: underline; }
+    .btn-spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.4); border-top-color: white;
+      border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block;
+    }
+    .password-strength { display: flex; gap: 4px; margin-top: var(--space-2); }
+    .strength-bar { flex: 1; height: 4px; border-radius: 2px; background: var(--gray-200); transition: background 0.3s; }
+    .strength-bar.weak   { background: var(--danger); }
+    .strength-bar.medium { background: var(--warning); }
+    .strength-bar.strong { background: var(--success); }
+  </style>
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-brand-logo">Foodie<span>Hub</span></div>
+        <div class="auth-brand-tagline">Join thousands of food lovers 🍔</div>
+      </div>
+
+      <h2 class="auth-title">Create account</h2>
+      <p class="auth-subtitle">Sign up and start ordering in minutes</p>
+
+      <div class="alert alert-danger" id="server-error" style="display:none" role="alert"></div>
+
+      <form class="auth-form" id="register-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="name">Full Name</label>
+          <input class="form-control" type="text" id="name" name="name"
+            placeholder="John Doe" autocomplete="name" required />
+          <span class="form-error" id="name-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email address</label>
+          <input class="form-control" type="email" id="email" name="email"
+            placeholder="you@example.com" autocomplete="email" required />
+          <span class="form-error" id="email-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="password-wrapper">
+            <input class="form-control" type="password" id="password" name="password"
+              placeholder="Min. 8 characters" autocomplete="new-password" required />
+            <button type="button" class="toggle-password" id="toggle-password" aria-label="Toggle password">👁</button>
+          </div>
+          <div class="password-strength">
+            <div class="strength-bar" id="bar1"></div>
+            <div class="strength-bar" id="bar2"></div>
+            <div class="strength-bar" id="bar3"></div>
+            <div class="strength-bar" id="bar4"></div>
+          </div>
+          <span class="form-error" id="password-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirm-password">Confirm Password</label>
+          <div class="password-wrapper">
+            <input class="form-control" type="password" id="confirm-password" name="confirmPassword"
+              placeholder="Repeat your password" autocomplete="new-password" required />
+            <button type="button" class="toggle-password" id="toggle-confirm" aria-label="Toggle confirm password">👁</button>
+          </div>
+          <span class="form-error" id="confirm-password-error"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="submit-btn">Create Account</button>
+      </form>
+
+      <div class="auth-footer-link">
+        Already have an account? <a href="/frontend/login.html">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { authAPI, isLoggedIn } from './js/api.js';
+    import { storeSession } from './js/auth.js';
+    import { showToast } from './js/utils.js';
+
+    if (isLoggedIn()) {
+      window.location.href = '/frontend/index.html';
+    }
+
+    // Toggle password visibility
+    function setupToggle(btnId, inputId) {
+      const btn = document.getElementById(btnId);
+      const inp = document.getElementById(inputId);
+      btn.addEventListener('click', () => {
+        const hidden = inp.type === 'password';
+        inp.type = hidden ? 'text' : 'password';
+        btn.textContent = hidden ? '🙈' : '👁';
+      });
+    }
+    setupToggle('toggle-password', 'password');
+    setupToggle('toggle-confirm', 'confirm-password');
+
+    // Password strength
+    document.getElementById('password').addEventListener('input', function() {
+      const val = this.value;
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const cls = score <= 1 ? 'weak' : score <= 2 ? 'medium' : 'strong';
+      for (let i = 1; i <= 4; i++) {
+        const bar = document.getElementById(`bar${i}`);
+        bar.className = 'strength-bar';
+        if (i <= score) bar.classList.add(cls);
+      }
+    });
+
+    // Validation helpers
+    function setError(fieldId, message) {
+      const el = document.getElementById(`${fieldId}-error`);
+      const input = document.getElementById(fieldId);
+      if (el) el.textContent = message;
+      if (input) input.classList.toggle('is-invalid', !!message);
+    }
+    function clearErrors() {
+      ['name', 'email', 'password', 'confirm-password'].forEach(f => setError(f, ''));
+      const se = document.getElementById('server-error');
+      se.textContent = '';
+      se.style.display = 'none';
+    }
+    function showServerError(msg) {
+      const se = document.getElementById('server-error');
+      se.textContent = msg;
+      se.style.display = '';
+    }
+    function validate(name, email, password, confirm) {
+      let valid = true;
+      if (!name) { setError('name', 'Full name is required'); valid = false; }
+      else if (name.length < 2) { setError('name', 'Name must be at least 2 characters'); valid = false; }
+      if (!email) { setError('email', 'Email is required'); valid = false; }
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('email', 'Enter a valid email address'); valid = false; }
+      if (!password) { setError('password', 'Password is required'); valid = false; }
+      else if (password.length < 8) { setError('password', 'Password must be at least 8 characters'); valid = false; }
+      if (!confirm) { setError('confirm-password', 'Please confirm your password'); valid = false; }
+      else if (password && confirm !== password) { setError('confirm-password', 'Passwords do not match'); valid = false; }
+      return valid;
+    }
+
+    const form = document.getElementById('register-form');
+    const submitBtn = document.getElementById('submit-btn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors();
+
+      const name     = form.name.value.trim();
+      const email    = form.email.value.trim();
+      const password = form.password.value;
+      const confirm  = form.confirmPassword.value;
+
+      if (!validate(name, email, password, confirm)) return;
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span class="btn-spinner"></span> Creating account…`;
+
+      try {
+        const data = await authAPI.register({ name, email, password });
+        storeSession(data);
+        showToast('Account created! Welcome to FoodieHub 🎉', 'success');
+        setTimeout(() => { window.location.href = '/frontend/index.html'; }, 700);
+      } catch (err) {
+        showServerError(err.message || 'Registration failed. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create Account';
+      }
+    });
+  </script>
+</body>
+</html>

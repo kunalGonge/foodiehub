@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Details — FoodieHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .order-details-section { padding: var(--space-10) 0 var(--space-16); }
+
+    /* Timeline */
+    .timeline {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      margin: var(--space-6) 0;
+      overflow-x: auto;
+      padding-bottom: var(--space-2);
+    }
+    .timeline-step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      min-width: 80px;
+    }
+    .timeline-step::before {
+      content: '';
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      right: -50%;
+      height: 2px;
+      background: var(--gray-200);
+      z-index: 0;
+    }
+    .timeline-step:last-child::before { display: none; }
+    .timeline-step.done::before { background: var(--primary); }
+    .timeline-dot {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--gray-300);
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      position: relative;
+      z-index: 1;
+      transition: all var(--transition);
+    }
+    .timeline-step.done .timeline-dot { border-color: var(--primary); background: var(--primary); color: white; }
+    .timeline-step.active .timeline-dot { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(255,107,53,.2); }
+    .timeline-label { font-size: 0.72rem; font-weight: 600; color: var(--gray-500); margin-top: var(--space-2); text-align: center; }
+    .timeline-step.done .timeline-label { color: var(--primary); }
+    .timeline-step.active .timeline-label { color: var(--gray-900); }
+
+    /* Detail cards */
+    .detail-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-6);
+      margin-bottom: var(--space-5);
+    }
+    .detail-card h3 { font-size: 1rem; margin-bottom: var(--space-5); padding-bottom: var(--space-3); border-bottom: 1px solid var(--gray-100); }
+
+    /* Items table */
+    .items-table { width: 100%; border-collapse: collapse; }
+    .items-table th { text-align: left; font-size: 0.8rem; color: var(--gray-500); font-weight: 600; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--gray-200); }
+    .items-table td { padding: var(--space-3); vertical-align: middle; font-size: 0.9rem; border-bottom: 1px solid var(--gray-100); }
+    .items-table tr:last-child td { border-bottom: none; }
+    .item-img-sm { width: 48px; height: 48px; object-fit: cover; border-radius: var(--radius-md); background: var(--gray-100); }
+
+    /* Info grid */
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    @media (max-width: 480px) { .info-grid { grid-template-columns: 1fr; } }
+    .info-item label { font-size: 0.8rem; font-weight: 600; color: var(--gray-500); display: block; margin-bottom: 2px; }
+    .info-item span  { font-size: 0.95rem; color: var(--gray-900); }
+
+    /* Header */
+    .order-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-8); flex-wrap: wrap; gap: var(--space-4); }
+    .order-header-left h1 { font-size: 1.75rem; margin-bottom: var(--space-2); }
+    .order-date-text { color: var(--gray-500); font-size: 0.9rem; }
+
+    .back-link { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--gray-500); font-size: 0.9rem; margin-bottom: var(--space-6); }
+    .back-link:hover { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="/frontend/index.html" class="navbar-brand">Foodie<span>Hub</span></a>
+      <ul class="navbar-nav">
+        <li><a href="/frontend/index.html" class="nav-link">Home</a></li>
+        <li><a href="/frontend/restaurants.html" class="nav-link">Restaurants</a></li>
+        <li data-auth="user"><a href="/frontend/orders.html" class="nav-link active">Orders</a></li>
+        <li data-auth="admin"><a href="/frontend/admin.html" class="nav-link">Admin</a></li>
+      </ul>
+      <div class="navbar-actions">
+        <a href="/frontend/cart.html" class="cart-icon-btn">🛒 <span class="cart-badge" id="cart-badge" style="display:none">0</span></a>
+        <div data-auth="guest" style="display:flex;gap:8px">
+          <a href="/frontend/login.html" class="btn btn-ghost btn-sm">Login</a>
+          <a href="/frontend/register.html" class="btn btn-primary btn-sm">Sign Up</a>
+        </div>
+        <div data-auth="user" style="display:none;gap:8px;align-items:center">
+          <a href="/frontend/profile.html" class="nav-link" data-user="name">Account</a>
+          <button onclick="import('./js/auth.js').then(m=>m.logout())" class="btn btn-ghost btn-sm">Logout</button>
+        </div>
+      </div>
+      <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="order-details-section">
+    <div class="container" style="max-width:860px">
+      <a href="/frontend/orders.html" class="back-link">← Back to Orders</a>
+      <div id="order-details-content">
+        <div class="loading-spinner"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </main>
+
+  <button class="scroll-top" aria-label="Scroll to top">↑</button>
+
+  <script type="module" src="js/order-details.js"></script>
+</body>
+</html>

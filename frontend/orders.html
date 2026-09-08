@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders — FoodieHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .orders-section { padding: var(--space-10) 0 var(--space-16); min-height: 70vh; }
+    .page-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--space-8); flex-wrap: wrap; gap: var(--space-4); }
+    .page-header h1 { font-size: 2rem; }
+
+    .order-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-5) var(--space-6);
+      margin-bottom: var(--space-4);
+      display: flex;
+      align-items: center;
+      gap: var(--space-5);
+      transition: box-shadow var(--transition);
+    }
+    .order-card:hover { box-shadow: var(--shadow-md); }
+    .order-icon { font-size: 2.5rem; flex-shrink: 0; }
+    .order-card-info { flex: 1; min-width: 0; }
+    .order-id { font-size: 0.8rem; color: var(--gray-500); margin-bottom: 2px; font-family: monospace; }
+    .order-restaurant { font-weight: 700; font-size: 1rem; margin-bottom: var(--space-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .order-meta { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; font-size: 0.875rem; color: var(--gray-500); }
+    .order-card-actions { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-3); flex-shrink: 0; }
+    .order-total { font-weight: 700; font-size: 1.1rem; }
+
+    @media (max-width: 600px) {
+      .order-card { flex-wrap: wrap; }
+      .order-card-actions { flex-direction: row; align-items: center; width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="/frontend/index.html" class="navbar-brand">Foodie<span>Hub</span></a>
+      <ul class="navbar-nav">
+        <li><a href="/frontend/index.html" class="nav-link">Home</a></li>
+        <li><a href="/frontend/restaurants.html" class="nav-link">Restaurants</a></li>
+        <li data-auth="user"><a href="/frontend/orders.html" class="nav-link active">Orders</a></li>
+        <li data-auth="admin"><a href="/frontend/admin.html" class="nav-link">Admin</a></li>
+      </ul>
+      <div class="navbar-actions">
+        <a href="/frontend/cart.html" class="cart-icon-btn">🛒 <span class="cart-badge" id="cart-badge" style="display:none">0</span></a>
+        <div data-auth="guest" style="display:flex;gap:8px">
+          <a href="/frontend/login.html" class="btn btn-ghost btn-sm">Login</a>
+          <a href="/frontend/register.html" class="btn btn-primary btn-sm">Sign Up</a>
+        </div>
+        <div data-auth="user" style="display:none;gap:8px;align-items:center">
+          <a href="/frontend/profile.html" class="nav-link" data-user="name">Account</a>
+          <button onclick="import('./js/auth.js').then(m=>m.logout())" class="btn btn-ghost btn-sm">Logout</button>
+        </div>
+      </div>
+      <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="orders-section">
+    <div class="container">
+      <div class="page-header">
+        <h1>My Orders 📦</h1>
+        <a href="/frontend/restaurants.html" class="btn btn-outline btn-sm">+ New Order</a>
+      </div>
+      <div id="orders-content">
+        <div class="loading-spinner"><div class="spinner"></div></div>
+      </div>
+      <div id="pagination-container"></div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">Foodie<span style="color:white">Hub</span></div>
+          <p class="footer-desc">Connecting food lovers with the best local restaurants.</p>
+        </div>
+        <div>
+          <div class="footer-heading">Quick Links</div>
+          <div class="footer-links">
+            <a href="/frontend/index.html">Home</a>
+            <a href="/frontend/restaurants.html">Restaurants</a>
+            <a href="/frontend/orders.html">My Orders</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-heading">Support</div>
+          <div class="footer-links">
+            <a href="#">Help Center</a>
+            <a href="#">Contact Us</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-heading">Legal</div>
+          <div class="footer-links">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">&copy; 2026 FoodieHub. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <button class="scroll-top" aria-label="Scroll to top">↑</button>
+
+  <script type="module" src="js/orders.js"></script>
+</body>
+</html>

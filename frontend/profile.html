@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile — FoodieHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .profile-section { padding: var(--space-10) 0 var(--space-16); min-height: 75vh; }
+    .profile-grid { display: grid; grid-template-columns: 280px 1fr; gap: var(--space-8); align-items: start; }
+    .profile-sidebar-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-6);
+      text-align: center;
+    }
+    .profile-avatar-wrapper {
+      width: 96px; height: 96px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin: 0 auto var(--space-4);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .profile-avatar-img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-name { font-size: 1.25rem; font-weight: 700; margin-bottom: 2px; }
+    .profile-email { font-size: 0.875rem; color: var(--gray-500); margin-bottom: var(--space-4); word-break: break-all; }
+    .profile-role-badge {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: rgba(255,107,53,0.1);
+      color: var(--primary);
+    }
+    .profile-menu {
+      margin-top: var(--space-6);
+      border-top: 1px solid var(--gray-100);
+      padding-top: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      text-align: left;
+    }
+    .profile-menu-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--gray-700);
+      transition: all var(--transition);
+    }
+    .profile-menu-link:hover, .profile-menu-link.active {
+      background: var(--gray-100);
+      color: var(--primary);
+    }
+
+    .profile-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-8);
+    }
+    .profile-card h2 { font-size: 1.4rem; margin-bottom: var(--space-6); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+
+    @media (max-width: 768px) {
+      .profile-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="/frontend/index.html" class="navbar-brand">Foodie<span>Hub</span></a>
+      <ul class="navbar-nav">
+        <li><a href="/frontend/index.html" class="nav-link">Home</a></li>
+        <li><a href="/frontend/restaurants.html" class="nav-link">Restaurants</a></li>
+        <li data-auth="user"><a href="/frontend/orders.html" class="nav-link">Orders</a></li>
+        <li data-auth="admin"><a href="/frontend/admin.html" class="nav-link">Admin</a></li>
+      </ul>
+      <div class="navbar-actions">
+        <a href="/frontend/cart.html" class="cart-icon-btn">🛒 <span class="cart-badge" id="cart-badge" style="display:none">0</span></a>
+        <div data-auth="guest" style="display:flex;gap:8px">
+          <a href="/frontend/login.html" class="btn btn-ghost btn-sm">Login</a>
+          <a href="/frontend/register.html" class="btn btn-primary btn-sm">Sign Up</a>
+        </div>
+        <div data-auth="user" style="display:none;gap:8px;align-items:center">
+          <a href="/frontend/profile.html" class="nav-link active" data-user="name">Account</a>
+          <button id="logout-btn" class="btn btn-ghost btn-sm">Logout</button>
+        </div>
+      </div>
+      <button class="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="profile-section">
+    <div class="container">
+      <div class="profile-grid">
+        <!-- Sidebar -->
+        <aside class="profile-sidebar-card">
+          <div class="profile-avatar-wrapper" id="user-avatar-wrap">
+            <span id="user-avatar-initials">U</span>
+          </div>
+          <h2 class="profile-name" id="user-display-name">Loading...</h2>
+          <p class="profile-email" id="user-display-email">user@example.com</p>
+          <span class="profile-role-badge" id="user-role-badge">Customer</span>
+
+          <div class="profile-menu">
+            <a href="/frontend/profile.html" class="profile-menu-link active">👤 Personal Info</a>
+            <a href="/frontend/orders.html" class="profile-menu-link">📦 My Orders</a>
+            <a href="/frontend/cart.html" class="profile-menu-link">🛒 My Cart</a>
+            <button id="sidebar-logout-btn" class="profile-menu-link" style="border:none;background:none;width:100%;cursor:pointer;color:var(--danger)">🚪 Logout</button>
+          </div>
+        </aside>
+
+        <!-- Profile Form Card -->
+        <section class="profile-card">
+          <h2>Personal Details</h2>
+          <div id="profile-alert" class="alert hidden"></div>
+
+          <form id="profile-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="profile-name">Full Name</label>
+                <input type="text" id="profile-name" class="form-control" placeholder="Your name" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profile-phone">Phone Number</label>
+                <input type="tel" id="profile-phone" class="form-control" placeholder="10-digit mobile number" />
+              </div>
+            </div>
+
+            <div class="form-group mt-4">
+              <label class="form-label" for="profile-email">Email Address</label>
+              <input type="email" id="profile-email" class="form-control" disabled style="background:var(--gray-100);cursor:not-allowed;" />
+              <span class="form-hint">Email address cannot be modified.</span>
+            </div>
+
+            <div class="form-group mt-4">
+              <label class="form-label" for="profile-avatar">Avatar URL</label>
+              <input type="url" id="profile-avatar" class="form-control" placeholder="https://example.com/avatar.jpg" />
+            </div>
+
+            <h3 class="mt-6 mb-4" style="font-size:1.15rem;font-weight:600;">Saved Delivery Address</h3>
+
+            <div class="form-group">
+              <label class="form-label" for="profile-street">Street Address</label>
+              <input type="text" id="profile-street" class="form-control" placeholder="Flat / House no, building, street" />
+            </div>
+
+            <div class="form-row mt-4">
+              <div class="form-group">
+                <label class="form-label" for="profile-city">City</label>
+                <input type="text" id="profile-city" class="form-control" placeholder="Pune" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profile-state">State</label>
+                <input type="text" id="profile-state" class="form-control" placeholder="Maharashtra" />
+              </div>
+            </div>
+
+            <div class="form-group mt-4" style="max-width:240px;">
+              <label class="form-label" for="profile-pincode">Pincode</label>
+              <input type="text" id="profile-pincode" class="form-control" placeholder="411001" />
+            </div>
+
+            <div class="mt-6" style="display:flex;gap:var(--space-4)">
+              <button type="submit" id="save-btn" class="btn btn-primary">Save Changes</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">Foodie<span>Hub</span></div>
+          <p class="footer-desc">Discover the best food from restaurants near you.</p>
+        </div>
+        <div>
+          <div class="footer-heading">Quick Links</div>
+          <ul class="footer-links">
+            <li><a href="/frontend/index.html">Home</a></li>
+            <li><a href="/frontend/restaurants.html">Restaurants</a></li>
+            <li><a href="/frontend/cart.html">Cart</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Account</div>
+          <ul class="footer-links">
+            <li><a href="/frontend/login.html">Login</a></li>
+            <li><a href="/frontend/register.html">Register</a></li>
+            <li><a href="/frontend/orders.html">My Orders</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Contact</div>
+          <ul class="footer-links">
+            <li>support@foodiehub.com</li>
+            <li>+91 98765 43210</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom"><p>© 2024 FoodieHub. Built by Kunal Gonge.</p></div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/profile.js"></script>
+</body>
+</html>
