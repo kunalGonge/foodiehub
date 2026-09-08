@@ -11,7 +11,9 @@ const Restaurant = require('../models/Restaurant');
 const createOrder = async (req, res, next) => {
   try {
     const rawDelivery = req.body.deliveryInfo || req.body.deliveryAddress;
-    const { paymentMethod = 'CASH_ON_DELIVERY', notes } = req.body;
+    const rawPayment = req.body.paymentMethod;
+    const paymentMethod = (rawPayment === 'COD' || !rawPayment || rawPayment === 'CASH_ON_DELIVERY') ? 'CASH_ON_DELIVERY' : rawPayment;
+    const { notes } = req.body;
 
     const name = rawDelivery?.name || rawDelivery?.fullName;
     if (!rawDelivery || !name || !rawDelivery.phone || !rawDelivery.street || !rawDelivery.city || !rawDelivery.pincode) {

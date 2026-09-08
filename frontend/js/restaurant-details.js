@@ -72,16 +72,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       const cartRes = await cartAPI.get();
       const items = cartRes.data?.items || [];
       items.forEach(item => {
-        if (item.restaurant === restaurantId || item.food?.restaurant === restaurantId) {
-          const id = item.food?._id || item.foodItem;
-          if (id) {
-            localCart[id] = {
-              name:  item.food?.name || 'Item',
-              price: item.food?.price ?? item.price ?? 0,
-              qty:   item.quantity,
-              image: item.food?.image || PLACEHOLDER_F,
-            };
-          }
+        const id = (typeof item.foodItem === 'object' ? item.foodItem?._id : item.foodItem)
+          || (typeof item.food === 'object' ? item.food?._id : item.food);
+        const restId = (typeof item.restaurant === 'object' ? item.restaurant?._id : item.restaurant)
+          || (cartRes.data?.restaurant?._id || cartRes.data?.restaurant);
+        if (id && String(restId) === String(restaurantId)) {
+          localCart[id] = {
+            name:  item.name || item.foodItem?.name || item.food?.name || 'Item',
+            price: item.price ?? item.foodItem?.price ?? item.food?.price ?? 0,
+            qty:   item.quantity,
+            image: item.image || item.foodItem?.image || item.food?.image || PLACEHOLDER_F,
+          };
         }
       });
       renderSidebar();
@@ -336,15 +337,23 @@ async function changeQty(btn) {
   try {
     if (newQty <= 0) {
       // Remove from cart
+      const foodItem = allFoods.find(f => f._id === id);
+      const name = foodItem?.name || localCart[id]?.name || 'Item';
+      const price = foodItem?.price ?? localCart[id]?.price ?? 0;
+      const img = foodItem?.image || localCart[id]?.image || PLACEHOLDER_F;
+
       await cartAPI.remove(id);
       delete localCart[id];
-      if (ctrl) ctrl.innerHTML = `<button class="btn btn-primary btn-sm add-food-btn"
-        data-id="${id}" data-name="${localCart[id]?.name || ''}"
-        data-price="${localCart[id]?.price || 0}"
-        data-img="${localCart[id]?.image || PLACEHOLDER_F}">+ Add</button>`;
 
-      // Re-attach handler after re-render
-      ctrl?.querySelector('.add-food-btn')?.addEventListener('click', e => addFoodToCart(e.currentTarget));
+      if (ctrl) {
+        ctrl.innerHTML = `<button class="btn btn-primary btn-sm add-food-btn"
+          data-id="${id}" data-name="${name}"
+          data-price="${price}"
+          data-img="${img}">+ Add</button>`;
+
+        // Re-attach handler after re-render
+        ctrl.querySelector('.add-food-btn')?.addEventListener('click', e => addFoodToCart(e.currentTarget));
+      }
     } else {
       await cartAPI.update(id, newQty);
       localCart[id].qty = newQty;

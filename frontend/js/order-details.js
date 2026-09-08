@@ -159,7 +159,7 @@ function renderOrder(order) {
       <div class="info-grid">
         <div class="info-item">
           <label>Payment Method</label>
-          <span>${payment === 'COD' ? '💵 Cash on Delivery' : '💳 Online Payment'}</span>
+          <span>${payment === 'ONLINE' ? '💳 Online Payment' : '💵 Cash on Delivery'}</span>
         </div>
         <div class="info-item">
           <label>Payment Status</label>

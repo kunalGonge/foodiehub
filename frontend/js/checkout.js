@@ -38,10 +38,12 @@ async function init() {
   }
 }
 
-// ── Render checkout layout ─────────────────────────────────
 function renderCheckout(cart, items, user) {
-  const deliveryFee = cart.deliveryFee ?? 40;
-  const subtotal    = items.reduce((sum, item) => sum + (item.price ?? item.food?.price ?? 0) * item.quantity, 0);
+  const deliveryFee = cart.restaurant?.deliveryFee ?? cart.deliveryFee ?? 40;
+  const subtotal    = items.reduce((sum, item) => {
+    const p = item.price ?? item.foodItem?.price ?? item.food?.price ?? 0;
+    return sum + p * item.quantity;
+  }, 0);
   const total       = subtotal + deliveryFee;
 
   const addr = user.address || {};
@@ -142,9 +144,8 @@ function renderCheckout(cart, items, user) {
 
           <div class="summary-items">
             ${items.map(item => {
-              const food  = item.food || {};
-              const name  = food.name || item.name || 'Item';
-              const price = item.price ?? food.price ?? 0;
+              const name  = item.name || item.foodItem?.name || item.food?.name || 'Item';
+              const price = item.price ?? item.foodItem?.price ?? item.food?.price ?? 0;
               return `
                 <div class="summary-item">
                   <div class="summary-item-name">${item.quantity}× ${name}</div>
@@ -159,7 +160,7 @@ function renderCheckout(cart, items, user) {
           </div>
           <div class="summary-row">
             <span>Delivery fee</span>
-            <span>${formatPrice(deliveryFee)}</span>
+            <span>${deliveryFee === 0 ? 'Free' : formatPrice(deliveryFee)}</span>
           </div>
           <div class="summary-row total">
             <span>Total</span>
@@ -194,7 +195,8 @@ function setupFormHandlers(cart, items, deliveryFee, subtotal, total) {
     const city          = form.city.value.trim();
     const state         = form.state.value.trim();
     const pincode       = form.pincode.value.trim();
-    const paymentMethod = form.querySelector('input[name="paymentMethod"]:checked')?.value || 'COD';
+    const selectedMethod= form.querySelector('input[name="paymentMethod"]:checked')?.value;
+    const paymentMethod = selectedMethod === 'ONLINE' ? 'ONLINE' : 'CASH_ON_DELIVERY';
     const notes         = form.notes.value.trim();
 
     if (!validate({ fullName, phone, street, city, state, pincode })) return;

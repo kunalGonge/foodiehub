@@ -47,11 +47,14 @@ function renderCart(cart) {
     return;
   }
 
-  const restaurant = cart.restaurant || items[0]?.food?.restaurant || {};
+  const restaurant = cart.restaurant || items[0]?.restaurant || {};
   const restaurantName = restaurant.name || cart.restaurantName || 'Restaurant';
 
-  const deliveryFee = cart.deliveryFee ?? 40;
-  const subtotal    = items.reduce((sum, item) => sum + (item.price || item.food?.price || 0) * item.quantity, 0);
+  const deliveryFee = restaurant.deliveryFee ?? cart.deliveryFee ?? 40;
+  const subtotal    = items.reduce((sum, item) => {
+    const itemPrice = item.price ?? item.foodItem?.price ?? item.food?.price ?? 0;
+    return sum + itemPrice * item.quantity;
+  }, 0);
   const total       = subtotal + deliveryFee;
 
   contentEl.innerHTML = `
@@ -85,7 +88,7 @@ function renderCart(cart) {
           </div>
           <div class="summary-row">
             <span>Delivery fee</span>
-            <span>${formatPrice(deliveryFee)}</span>
+            <span>${deliveryFee === 0 ? 'Free' : formatPrice(deliveryFee)}</span>
           </div>
           <div class="summary-row total">
             <span>Total</span>
@@ -107,21 +110,19 @@ function renderCart(cart) {
 }
 
 function renderCartItem(item) {
-  const food        = item.food || {};
-  const name        = food.name || item.name || 'Item';
-  const restaurant  = food.restaurant?.name || item.restaurantName || '';
-  const price       = item.price ?? food.price ?? 0;
+  const foodItem    = (typeof item.foodItem === 'object' ? item.foodItem : null) || item.food || {};
+  const id          = foodItem._id || item.foodItem || item.foodItemId || item._id;
+  const name        = item.name || foodItem.name || 'Item';
+  const price       = item.price ?? foodItem.price ?? 0;
   const qty         = item.quantity ?? 1;
   const subtotal    = price * qty;
-  const image       = food.image || item.image || 'https://via.placeholder.com/72x72?text=🍽';
-  const id          = food._id || item.foodItemId || item._id;
+  const image       = item.image || foodItem.image || 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=250&fit=crop';
 
   return `
     <div class="cart-item" data-food-id="${id}">
-      <img class="cart-item-img" src="${image}" alt="${name}" onerror="this.src='https://via.placeholder.com/72x72?text=🍽'" />
+      <img class="cart-item-img" src="${image}" alt="${name}" onerror="this.src='https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=250&fit=crop'" />
       <div class="cart-item-info">
         <div class="cart-item-name">${name}</div>
-        ${restaurant ? `<div class="cart-item-restaurant">🏪 ${restaurant}</div>` : ''}
         <div class="cart-item-price">${formatPrice(price)}</div>
       </div>
       <div class="cart-item-actions">

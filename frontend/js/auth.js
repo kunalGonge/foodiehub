@@ -51,7 +51,10 @@ export function requireAdmin() {
 
 // ── Store user after login/register ──────────────────────
 export function storeSession(data) {
-  const { token, ...user } = data;
+  const payload = data?.data || data || {};
+  const token = payload.token || data?.token;
+  const user = { ...payload };
+  delete user.token;
   if (token) {
     localStorage.setItem('fh_token', token);
     localStorage.setItem('fh_user', JSON.stringify(user));

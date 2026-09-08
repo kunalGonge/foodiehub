@@ -124,4 +124,38 @@ const updateProfile = async (req, res, next) => {
   }
 };
 
-module.exports = { register, login, getMe, updateProfile };
+// ─────────────────────────────────────────────────────────
+// @desc    Get all users (admin only)
+// @route   GET /api/auth/users
+// @access  Private / Admin
+// ─────────────────────────────────────────────────────────
+const getAllUsers = async (req, res, next) => {
+  try {
+    const { role, page = 1, limit = 20 } = req.query;
+    const query = role ? { role } : {};
+    const pageNum = Math.max(1, parseInt(page));
+    const limitNum = Math.min(100, parseInt(limit));
+
+    const total = await User.countDocuments(query);
+    const users = await User.find(query)
+      .select('-password')
+      .sort({ createdAt: -1 })
+      .skip((pageNum - 1) * limitNum)
+      .limit(limitNum);
+
+    res.json({
+      success: true,
+      data: users,
+      pagination: {
+        total,
+        page: pageNum,
+        pages: Math.ceil(total / limitNum),
+        limit: limitNum,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { register, login, getMe, updateProfile, getAllUsers };

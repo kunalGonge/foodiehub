@@ -825,7 +825,7 @@ async function loadOrders() {
 }
 
 function openUpdateOrderStatus(orderId, currentStatus) {
-  const statuses = ['PENDING','CONFIRMED','PREPARING','OUT_FOR_DELIVERY','DELIVERED','CANCELLED'];
+  const statuses = ['PLACED','CONFIRMED','PREPARING','OUT_FOR_DELIVERY','DELIVERED','CANCELLED'];
   openModal({
     title: '📦 Update Order Status',
     submitLabel: 'Update',
