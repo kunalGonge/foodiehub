@@ -4,12 +4,14 @@
  */
 import { orderAPI } from './api.js';
 import { updateNavAuth, requireAuth } from './auth.js';
-import { showToast, formatPrice, formatDate, updateCartBadge, showError, initHamburger, initScrollTop } from './utils.js';
+import { showToast, formatPrice, formatDate, updateCartBadge, showError, initHamburger, initScrollTop, initSoundToggle } from './utils.js';
+import { mountDeliveryTracker } from './plugins/delivery-map.js';
 
 // ── Init ───────────────────────────────────────────────────
 updateNavAuth();
 initHamburger();
 initScrollTop();
+initSoundToggle();
 updateCartBadge();
 
 if (!requireAuth()) throw new Error('Not authenticated');
@@ -93,7 +95,9 @@ function renderOrder(order) {
       <div class="timeline">
         ${renderTimeline(status)}
       </div>
-    </div>` : `
+    </div>
+    <!-- Live GPS Delivery Tracker Plugin -->
+    <div id="liveDeliveryTrackerContainer"></div>` : `
     <div class="alert alert-danger" style="margin-bottom:var(--space-5)">
       ❌ This order was cancelled.
     </div>`}
@@ -184,6 +188,14 @@ function renderOrder(order) {
       <p style="color:var(--gray-700)">${order.notes}</p>
     </div>` : ''}
   `;
+
+  // Mount Live GPS Delivery Tracker Plugin
+  if (!isCancelled) {
+    const trackerBox = document.getElementById('liveDeliveryTrackerContainer');
+    if (trackerBox) {
+      mountDeliveryTracker(trackerBox, order);
+    }
+  }
 
   // Cancel button
   if (canCancel) {

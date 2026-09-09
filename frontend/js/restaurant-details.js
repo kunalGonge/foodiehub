@@ -8,10 +8,12 @@ import { updateNavAuth } from './auth.js';
 import {
   showToast, showSpinner, showError, showEmpty,
   renderStars, formatPrice, formatDate,
-  updateCartBadge, initScrollTop, initHamburger,
+  updateCartBadge, initScrollTop, initHamburger, initSoundToggle,
   debounce, buildPagination
 } from './utils.js';
 import { initAIConcierge } from './ai-concierge.js';
+import { sound } from './plugins/sound.js';
+import { dishLightbox } from './plugins/lightbox.js';
 
 // ── Constants ──────────────────────────────────────────
 const PLACEHOLDER_R = 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=400&fit=crop';
@@ -37,6 +39,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   updateNavAuth();
   initHamburger();
   initScrollTop();
+  initSoundToggle();
   updateCartBadge();
   initAIConcierge();
 
@@ -242,6 +245,9 @@ function applyMenuFilter() {
   Object.entries(localCart).forEach(([id, item]) => {
     if (item.qty > 0) updateCardQtyUI(id, item.qty);
   });
+
+  // Attach Lightbox Zoom Plugin to dish photos
+  dishLightbox.attach('.food-card');
 }
 
 // ── Food Item Card HTML ────────────────────────────────
@@ -307,6 +313,7 @@ async function addFoodToCart(btn) {
 
   try {
     await cartAPI.add(id, 1);
+    sound.playCartAdd();
 
     // Update local state
     localCart[id] = localCart[id]
@@ -336,6 +343,7 @@ async function changeQty(btn) {
 
   try {
     if (newQty <= 0) {
+      sound.playCartRemove();
       // Remove from cart
       const foodItem = allFoods.find(f => f._id === id);
       const name = foodItem?.name || localCart[id]?.name || 'Item';
@@ -355,6 +363,8 @@ async function changeQty(btn) {
         ctrl.querySelector('.add-food-btn')?.addEventListener('click', e => addFoodToCart(e.currentTarget));
       }
     } else {
+      if (action === 'inc') sound.playCartAdd();
+      else sound.playCartRemove();
       await cartAPI.update(id, newQty);
       localCart[id].qty = newQty;
       updateCardQtyUI(id, newQty);

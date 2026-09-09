@@ -8,9 +8,11 @@ import { updateNavAuth } from './auth.js';
 import {
   showToast, skeletonCards, showError, showEmpty,
   renderStars, formatPrice, updateCartBadge,
-  initScrollTop, initHamburger, debounce, buildPagination
+  initScrollTop, initHamburger, initSoundToggle, debounce, buildPagination
 } from './utils.js';
 import { initAIConcierge } from './ai-concierge.js';
+import { sound } from './plugins/sound.js';
+import { initParticleMesh } from './plugins/particles.js';
 
 // ── State ──────────────────────────────────────────────
 const state = {
@@ -30,8 +32,10 @@ document.addEventListener('DOMContentLoaded', () => {
   updateNavAuth();
   initHamburger();
   initScrollTop();
+  initSoundToggle();
   updateCartBadge();
   initAIConcierge();
+  initParticleMesh('.page-header');
 
   // Read URL params on load
   const params = new URLSearchParams(window.location.search);
@@ -94,6 +98,7 @@ async function loadCategories() {
 
     chipsContainer.querySelectorAll('.filter-chip').forEach(btn => {
       btn.addEventListener('click', () => {
+        sound.playClick();
         const catId = btn.dataset.cat;
         // Toggle: clicking active chip removes filter
         state.category = (state.category === catId && catId !== '') ? '' : catId;

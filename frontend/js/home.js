@@ -7,9 +7,12 @@ import { categoryAPI, restaurantAPI, foodAPI, cartAPI, isLoggedIn } from './api.
 import { updateNavAuth } from './auth.js';
 import {
   showToast, skeletonCards, showError, showEmpty,
-  renderStars, formatPrice, updateCartBadge, initScrollTop, initHamburger
+  renderStars, formatPrice, updateCartBadge, initScrollTop, initHamburger, initSoundToggle
 } from './utils.js';
 import { initAIConcierge } from './ai-concierge.js';
+import { sound } from './plugins/sound.js';
+import { dishLightbox } from './plugins/lightbox.js';
+import { initParticleMesh } from './plugins/particles.js';
 
 // ── Placeholder image fallback ─────────────────────────
 const PLACEHOLDER_RESTAURANT = 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&h=250&fit=crop';
@@ -20,9 +23,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   updateNavAuth();
   initHamburger();
   initScrollTop();
+  initSoundToggle();
   updateCartBadge();
   initSearchForm();
   initAIConcierge();
+  initParticleMesh('.hero');
 
   // Kick off all loads in parallel
   await Promise.allSettled([
@@ -120,6 +125,9 @@ async function loadPopularFoods() {
     grid.querySelectorAll('.add-to-cart-btn').forEach(btn => {
       btn.addEventListener('click', () => handleAddToCart(btn));
     });
+
+    // Attach Image Lightbox & Zoom Plugin
+    dishLightbox.attach('.food-card');
   } catch (err) {
     console.error('Popular foods error:', err);
     showError(grid, 'Could not load popular dishes.');
@@ -211,6 +219,7 @@ async function handleAddToCart(btn) {
 
   try {
     await cartAPI.add(foodItemId, 1);
+    sound.playCartAdd();
     showToast(`${name} added to cart! 🛒`, 'success');
     updateCartBadge();
     btn.textContent = '✓ Added';

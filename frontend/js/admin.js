@@ -9,6 +9,7 @@ import {
   restaurantAPI, foodAPI, categoryAPI, orderAPI, getUser,
 } from './api.js';
 import { showToast, formatDate, formatPrice } from './utils.js';
+import { mountAdminCharts } from './plugins/charts.js';
 
 // ── Guard: redirect non-admins immediately ────────────────
 if (!requireAdmin()) {
@@ -334,6 +335,18 @@ async function loadDashboard() {
     document.getElementById('statUsers').textContent = count;
   } catch {
     document.getElementById('statUsers').textContent = '—';
+  }
+
+  // Mount Analytics & Intelligence Charts Plugin
+  const chartsContainer = document.getElementById('adminChartsContainer');
+  if (chartsContainer) {
+    try {
+      const allOrdersRes = await orderAPI.getAll({ limit: 100 }).catch(() => ({ data: [] }));
+      const allOrders = allOrdersRes?.data || [];
+      mountAdminCharts(chartsContainer, { orders: allOrders });
+    } catch (err) {
+      console.warn('Could not mount analytics charts:', err);
+    }
   }
 
   // Recent orders table

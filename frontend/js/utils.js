@@ -153,3 +153,33 @@ export function initHamburger() {
     nav.classList.toggle('open');
   });
 }
+
+// ── Sound FX Toggle Control ───────────────────────────────
+export function initSoundToggle() {
+  const actions = document.querySelector('.navbar-actions');
+  if (!actions || document.getElementById('soundToggleBtn')) return;
+
+  const btn = document.createElement('button');
+  btn.id = 'soundToggleBtn';
+  btn.className = 'sound-toggle-btn';
+  btn.title = 'Toggle Sound Effects';
+  btn.setAttribute('aria-label', 'Toggle Sound Effects');
+
+  const updateIcon = () => {
+    const isEnabled = localStorage.getItem('fh_sound_enabled') !== 'false';
+    btn.innerHTML = isEnabled ? '🔊' : '🔇';
+    btn.title = isEnabled ? 'Mute Sound FX' : 'Enable Sound FX';
+  };
+  updateIcon();
+
+  btn.addEventListener('click', async () => {
+    const { sound } = await import('./plugins/sound.js');
+    const newState = sound.toggle();
+    updateIcon();
+    showToast(newState ? 'Sound effects enabled 🔊' : 'Sound effects muted 🔇', 'info', 2000);
+  });
+
+  // Insert before cart button or at beginning of navbar-actions
+  actions.insertBefore(btn, actions.firstChild);
+}
+

@@ -4,13 +4,15 @@
  */
 import { cartAPI, isLoggedIn } from './api.js';
 import { updateNavAuth, requireAuth } from './auth.js';
-import { showToast, formatPrice, updateCartBadge, showSpinner, showEmpty, showError, initHamburger, initScrollTop } from './utils.js';
+import { showToast, formatPrice, updateCartBadge, showSpinner, showEmpty, showError, initHamburger, initScrollTop, initSoundToggle } from './utils.js';
 import { initAIConcierge } from './ai-concierge.js';
+import { sound } from './plugins/sound.js';
 
 // ── Init ───────────────────────────────────────────────────
 updateNavAuth();
 initHamburger();
 initScrollTop();
+initSoundToggle();
 initAIConcierge();
 
 if (!requireAuth()) {
@@ -165,6 +167,8 @@ async function handleQtyChange(foodId, delta) {
   }
 
   try {
+    if (delta > 0) sound.playCartAdd();
+    else sound.playCartRemove();
     await cartAPI.update(foodId, newQty);
     await loadCart();
   } catch (err) {
@@ -175,6 +179,7 @@ async function handleQtyChange(foodId, delta) {
 // ── Remove item ────────────────────────────────────────────
 async function handleRemoveItem(foodId) {
   try {
+    sound.playCartRemove();
     await cartAPI.remove(foodId);
     showToast('Item removed from cart', 'info');
     await loadCart();

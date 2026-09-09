@@ -4,12 +4,15 @@
  */
 import { cartAPI, orderAPI, authAPI } from './api.js';
 import { updateNavAuth, requireAuth } from './auth.js';
-import { showToast, formatPrice, showError, initHamburger, initScrollTop } from './utils.js';
+import { showToast, formatPrice, showError, initHamburger, initScrollTop, initSoundToggle } from './utils.js';
+import { sound } from './plugins/sound.js';
+import { launchConfetti } from './plugins/confetti.js';
 
 // ── Init ───────────────────────────────────────────────────
 updateNavAuth();
 initHamburger();
 initScrollTop();
+initSoundToggle();
 
 if (!requireAuth()) throw new Error('Not authenticated');
 
@@ -215,12 +218,16 @@ function setupFormHandlers(cart, items, deliveryFee, subtotal, total) {
       const order = res.data || res.order || res;
       const orderId = order._id || order.id;
 
+      // Trigger celebratory sound and confetti explosion
+      sound.playOrderPlaced();
+      launchConfetti({ particleCount: 160, duration: 4000 });
+
       showToast('Order placed successfully! 🎉', 'success');
 
-      // Redirect to order details
+      // Allow celebration animation to shine before redirecting
       setTimeout(() => {
         window.location.href = `/frontend/order-details.html?id=${orderId}`;
-      }, 800);
+      }, 1400);
     } catch (err) {
       showToast(err.message || 'Failed to place order. Please try again.', 'error');
       btn.disabled = false;
