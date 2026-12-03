@@ -159,4 +159,4 @@ npm test
 ## Author
 
 **Kunal Gonge** — 4th Year CSE Student  
-[GitHub](https://github.com/your-username) · [LinkedIn](https://linkedin.com/in/your-profile)
+[GitHub](https://github.com/kunalgonge) · [LinkedIn](https://linkedin.com/in/kunalgonge)
